@@ -55,14 +55,17 @@ Three themes: `chart` is black on white and suits a greyscale panel best,
 
 ## Options
 
+Place, time, layout and theme are always shown; the rest sit under **More
+options** (Tesserae 0.473 and later; an older Tesserae shows them all).
+
 | Option | Notes |
 | --- | --- |
-| Location | Whose sky to draw. Falls back to the app-level location. |
+| Place | Whose sky to draw. Falls back to the app-level location. |
 | Time | **Now** follows the real sky through the night; a fixed hour gives the same view every evening. |
 | Layout | Chart and readout, chart only, or full bleed. |
 | Theme | Chart, night or blueprint. |
-| Faintest stars shown | Magnitude 4.0 to 6.0. Full bleed magnifies the sky, so 5.5 suits it better than the 5.0 default. |
-| Constellation figures, names, star names, planets | Each can be turned off. |
+| Faintest stars | More options. Magnitude 4.0 to 6.0. Full bleed magnifies the sky, so 5.5 suits it better than the 5.0 default. |
+| Constellation figures, constellation names, star names, planets | More options. Each can be turned off; full bleed drops the names. |
 
 ## A note on time zones
 

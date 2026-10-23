@@ -1,7 +1,7 @@
 {
   "tesserae_compat": "1.x",
   "name": "Tonight's Sky",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "kind": "widget",
   "description": "An all-sky chart of what is actually above you right now: 5,000 stars, constellation figures, the planets and the Moon with its true phase. Computed on the spot from a built-in catalogue, so it needs no API key and makes no network call.",
   "icon": "ph-star-four",
@@ -20,7 +20,7 @@
     {
       "name": "location",
       "type": "location_search",
-      "label": "Location",
+      "label": "Place",
       "help": "Whose sky to draw. Falls back to the app-level location in Settings when empty.",
       "default": ""
     },
@@ -58,7 +58,7 @@
       "type": "select",
       "label": "Layout",
       "default": "board",
-      "help": "Full bleed fills the whole cell with sky and drops every label — good as a wallpaper.",
+      "help": "Full bleed fills the whole cell with sky and drops every label, good as a wallpaper.",
       "choices": [
         {
           "value": "board",
@@ -70,7 +70,7 @@
         },
         {
           "value": "bleed",
-          "label": "Full bleed — no text"
+          "label": "Full bleed, no text"
         }
       ]
     },
@@ -82,28 +82,29 @@
       "choices": [
         {
           "value": "chart",
-          "label": "Chart — black on white"
+          "label": "Chart: black on white"
         },
         {
           "value": "night",
-          "label": "Night — white on black"
+          "label": "Night: white on black"
         },
         {
           "value": "blueprint",
-          "label": "Blueprint — pale on deep blue"
+          "label": "Blueprint: pale on deep blue"
         }
       ]
     },
     {
       "name": "mag",
       "type": "select",
-      "label": "Faintest stars shown",
+      "label": "Faintest stars",
       "default": "5.0",
+      "advanced": true,
       "help": "Higher shows more stars. On a small panel 4.5 stays legible; 6.0 is roughly the naked-eye limit.",
       "choices": [
         {
           "value": "4.0",
-          "label": "Mag 4.0 — bright only"
+          "label": "Mag 4.0: bright only"
         },
         {
           "value": "4.5",
@@ -119,33 +120,48 @@
         },
         {
           "value": "6.0",
-          "label": "Mag 6.0 — naked-eye limit"
+          "label": "Mag 6.0: naked-eye limit"
         }
       ]
     },
     {
       "name": "show_lines",
       "type": "boolean",
-      "label": "Draw constellation figures",
-      "default": true
+      "label": "Constellation figures",
+      "default": true,
+      "advanced": true
     },
     {
       "name": "show_labels",
       "type": "boolean",
-      "label": "Name the constellations",
-      "default": true
+      "label": "Constellation names",
+      "default": true,
+      "show_if": {
+        "layout": {
+          "not": "bleed"
+        }
+      },
+      "advanced": true
     },
     {
       "name": "show_star_names",
       "type": "boolean",
-      "label": "Name the brightest stars",
-      "default": true
+      "label": "Star names",
+      "default": true,
+      "show_if": {
+        "layout": {
+          "not": "bleed"
+        }
+      },
+      "advanced": true,
+      "help": "The brightest stars, by name."
     },
     {
       "name": "show_planets",
       "type": "boolean",
-      "label": "Mark the planets",
-      "default": true
+      "label": "Planets",
+      "default": true,
+      "advanced": true
     }
   ],
   "fragments": [
@@ -165,7 +181,7 @@
     },
     {
       "id": "bleed",
-      "label": "Full bleed — no text",
+      "label": "Full bleed, no text",
       "w": 320,
       "h": 200,
       "icon": "ph-sparkle"
