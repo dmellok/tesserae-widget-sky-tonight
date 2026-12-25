@@ -195,6 +195,25 @@ def _location_tz(options: dict[str, Any], lon: float) -> tzinfo:
     return timezone(timedelta(hours=max(-12, min(14, solar_h))))
 
 
+def _place_name(options: dict[str, Any]) -> str:
+    """The name the readout shows for the place.
+
+    A name typed into the Place name option wins. Without one it is the
+    name of the place that was picked, and "" when there is neither, which
+    the payload turns into the latitude. Tesserae itself copies the picked
+    place's name into ``label`` when that is empty, so the second step only
+    matters to a caller that hands over the location and nothing else."""
+    typed = options.get("label")
+    if isinstance(typed, str) and typed.strip():
+        return typed.strip()
+    location = options.get("location")
+    if isinstance(location, dict):
+        location = location.get("name")
+    if isinstance(location, str):
+        return location.strip()
+    return ""
+
+
 def _when(option: str, now_local: datetime) -> datetime:
     """Resolve the 'when' option to a local datetime."""
     if option in ("now", "", None):
@@ -259,7 +278,7 @@ def fetch(
     except (TypeError, ValueError):
         return {"error": "Set a location in this cell's settings to draw its sky."}
 
-    label = str(options.get("label") or options.get("location") or "").strip()
+    label = _place_name(options)
     try:
         maglim = float(options.get("mag") or 5.0)
     except (TypeError, ValueError):

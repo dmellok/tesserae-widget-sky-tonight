@@ -189,6 +189,38 @@ def test_a_fixed_hour_in_the_morning_means_the_coming_evening():
     assert server._when("21", small_hours).day == 14
 
 
+# ----- place name -----------------------------------------------------
+
+
+def test_a_typed_place_name_replaces_the_places_own():
+    loc = {"name": "-37.6350, 145.0950", "timezone": "Australia/Melbourne"}
+    opts = {"latitude": -37.635, "longitude": 145.095, "location": loc, "mag": "4.0"}
+    typed = server.fetch({**opts, "label": "  Home  "}, {}, ctx={})
+    assert typed["label"] == "Home"
+
+
+def test_an_empty_place_name_keeps_the_places_own():
+    loc = {"name": "Mernda", "timezone": "Australia/Melbourne"}
+    opts = {"latitude": -37.635, "longitude": 145.095, "location": loc, "mag": "4.0"}
+    for empty in ("", "   ", None):
+        assert server.fetch({**opts, "label": empty}, {}, ctx={})["label"] == "Mernda"
+    assert server.fetch(opts, {}, ctx={})["label"] == "Mernda"
+    # a location handed over as plain text is its own name
+    assert server.fetch({**opts, "location": "Mernda"}, {}, ctx={})["label"] == "Mernda"
+
+
+def test_a_place_with_no_name_at_all_shows_its_latitude():
+    out = server.fetch({"latitude": -37.635, "longitude": 145.095, "mag": "4.0"}, {}, ctx={})
+    assert out["label"] == "37.6\u00b0S"
+    north = server.fetch({"latitude": 52.52, "longitude": 13.4, "label": ""}, {}, ctx={})
+    assert north["label"] == "52.5\u00b0N"
+
+
+def test_a_place_name_is_carried_as_typed_for_the_client_to_escape():
+    out = server.fetch({**MERNDA, "label": "<b>Mum & Dad's</b>", "mag": "4.0"}, {}, ctx={})
+    assert out["label"] == "<b>Mum & Dad's</b>"
+
+
 # ----- location time --------------------------------------------------
 
 
@@ -227,3 +259,22 @@ def test_without_a_zone_a_far_location_uses_its_solar_offset(monkeypatch):
         monkeypatch.undo()
         if hasattr(_time, "tzset"):
             _time.tzset()
+
+
+# ----- client ---------------------------------------------------------
+
+
+def test_the_client_escapes_the_place_name_and_sizes_the_readout_from_its_column():
+    """Read from the source, since nothing here runs a browser: the name goes
+    through esc() like every other text, the readout column is its own
+    container, and the name may take a second line."""
+    from pathlib import Path
+
+    js = (Path(server.__file__).resolve().parent / "client.js").read_text(encoding="utf-8")
+    assert '<div class="loc">${esc(d.label)}</div>' in js
+    assert "${d.label}" not in js
+    side = js[js.index("      .side {"):js.index("      .msg {")]
+    assert "container-type: inline-size" in side
+    assert "-webkit-line-clamp: 2" in side
+    assert "flex-wrap: wrap" in side[side.index(".stats {"):]
+    assert "cqmin" not in side

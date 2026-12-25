@@ -14,6 +14,7 @@ OPTIONS = MANIFEST["cell_options"]
 # Saved cells key on these names; the order is how the panel reads.
 ORDER = [
     "location",
+    "label",
     "when",
     "layout",
     "theme",
@@ -24,7 +25,7 @@ ORDER = [
     "show_planets",
 ]
 
-UP_FRONT = ["location", "when", "layout", "theme"]
+UP_FRONT = ["location", "label", "when", "layout", "theme"]
 
 
 def _up_front(o: dict) -> bool:
@@ -58,3 +59,16 @@ def test_advanced_options_come_last() -> None:
 
 def test_no_em_dashes_in_the_panel() -> None:
     assert "\u2014" not in json.dumps(OPTIONS, ensure_ascii=False)
+
+
+def test_place_name_is_an_optional_text_field_after_the_place() -> None:
+    """Empty by default, so a cell saved before the option existed keeps
+    showing the name of the place it picked."""
+    by_name = {o["name"]: o for o in OPTIONS}
+    label = by_name["label"]
+    assert label["type"] == "string"
+    assert label["label"] == "Place name"
+    assert label["default"] == ""
+    assert not label.get("required")
+    assert label.get("help")
+    assert ORDER.index("label") == ORDER.index("location") + 1
