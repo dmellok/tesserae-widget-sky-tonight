@@ -41,6 +41,19 @@ circumscribe the cell and the visible sky is the middle of the dome.
 
 ![Full bleed, no text](screenshots/extra-2.png)
 
+## Fitting the cell
+
+In a cell wider than 5:4 the readout sits beside the chart. It gets the width a
+square chart leaves and never less than three tenths of the cell, and its text
+is sized from that column, so it also fits a 4:3 screen. A long place name runs
+to two lines, and the sky state and star count sit one above the other when
+they do not fit side by side.
+
+A cell near square, from 4:5 up to 5:4, shows the chart on its own at full
+size. In a portrait cell of 4:5 or taller the chart takes the full width and
+the readout fits the strip under it. The smallest cells (200 px and under) show
+the chart on its own.
+
 ## Built for e-ink
 
 Star discs shrink geometrically with magnitude, which is what makes a field read
@@ -55,12 +68,13 @@ Three themes: `chart` is black on white and suits a greyscale panel best,
 
 ## Options
 
-Place, time, layout and theme are always shown; the rest sit under **More
+Place, place name, time, layout and theme are always shown; the rest sit under **More
 options** (Tesserae 0.473 and later; an older Tesserae shows them all).
 
 | Option | Notes |
 | --- | --- |
 | Place | Whose sky to draw. Falls back to the app-level location. |
+| Place name | Optional. The name shown in the readout. It fills in from the place you pick; type over it to show another, such as Home for a place entered as coordinates. |
 | Time | **Now** follows the real sky through the night; a fixed hour gives the same view every evening. |
 | Layout | Chart and readout, chart only, or full bleed. |
 | Theme | Chart, night or blueprint. |

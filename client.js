@@ -134,11 +134,11 @@ function sidePanel(d) {
     : '<div class="pnone">None above the horizon</div>';
 
   return `
-    <div class="side">
+    <div class="side"><div class="pane">
       <div class="loc">${esc(d.label)}</div>
       <div class="sub">${esc(d.date)} \u00b7 ${esc(d.time)}${d.is_now ? '' : ' \u00b7 nightly'}</div>
 
-      <div class="rule"></div>
+      <div class="rule rule-a"></div>
 
       <div class="mblock">
         ${moonGlyph(m)}
@@ -158,7 +158,7 @@ function sidePanel(d) {
         <div class="stat"><div class="sv">${esc(d.dark ? 'Night' : d.twilight)}</div><div class="sk">Sky</div></div>
         <div class="stat"><div class="sv">${d.star_count}</div><div class="sk">Stars to mag ${d.mag}</div></div>
       </div>
-    </div>`;
+    </div></div>`;
 }
 
 export default function render(shadow, ctx) {
@@ -170,7 +170,10 @@ export default function render(shadow, ctx) {
      widget view. */
   const mode = fragment === 'chart' || fragment === 'bleed' ? fragment : (d.layout || 'board');
   const bleed = mode === 'bleed';
-  const bare = mode === 'chart' || bleed;
+  /* An xs cell has no room for a readout anyone could read, so it gets the
+     chart on its own rather than a column of three-pixel text. */
+  const tiny = !!(ctx && ctx.cell && ctx.cell.size === 'xs');
+  const bare = mode === 'chart' || bleed || tiny;
   const pal = THEMES[d.theme] || THEMES.chart;
 
   const body = d.error
@@ -193,12 +196,13 @@ export default function render(shadow, ctx) {
         overflow: hidden;
       }
       .wrap { display: flex; height: 100%; width: 100%; align-items: stretch; }
+      /* The chart takes what the readout leaves and the drawing stays a
+         centred square inside it. */
       .chartbox {
-        flex: 0 0 auto; height: 100%; aspect-ratio: 1 / 1;
+        flex: 1 1 0; min-width: 0; min-height: 0;
         display: flex; align-items: center; justify-content: center;
         padding: 1.5cqmin; box-sizing: border-box;
       }
-      .wrap.bare .chartbox { flex: 1 1 auto; width: 100%; aspect-ratio: auto; }
       .wrap.bleed .chartbox { padding: 0; }
       .chart { width: 100%; height: 100%; display: block; }
 
@@ -229,49 +233,67 @@ export default function render(shadow, ctx) {
         text-anchor: middle; letter-spacing: 2px;
       }
 
+      /* Beside the chart the readout gets what a square chart leaves, and
+         never less than three tenths of the width: on a 4:3 screen the
+         leftover is a quarter, too narrow for the words it has to carry. */
       .side {
-        flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;
-        padding: 3.6cqmin 3.6cqmin 3.2cqmin 0; box-sizing: border-box;
+        flex: 0 0 auto; width: max(30cqw, 100cqw - 100cqh);
+        container-type: inline-size;
       }
+      /* --u is the readout's unit and every size in it is a multiple. It
+         follows the readout's OWN width (cqw here is the .side column), capped
+         by the cell's height (cqh still reaches .sky, the nearest container
+         with a height) so a wide column cannot outgrow the room below it. */
+      .pane {
+        --u: min(1.9cqw, 0.92cqh);
+        height: 100%; display: flex; flex-direction: column;
+        padding: calc(var(--u) * 3.4) calc(var(--u) * 3.6) calc(var(--u) * 3) 0; box-sizing: border-box;
+      }
+      /* Up to two lines, then an ellipsis; a single long word may break. In a
+         narrow column the name is set a little smaller than eight units, so
+         two lines hold more of it. */
       .loc {
-        font-size: 8cqmin; font-weight: 800; line-height: 1.02; letter-spacing: -0.015em;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-size: min(10.5cqw, calc(var(--u) * 8)); font-weight: 800; line-height: 1.04; letter-spacing: -0.015em;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        overflow: hidden; overflow-wrap: anywhere; padding-bottom: 0.06em;
       }
       .sub {
-        font-size: 2.6cqmin; font-weight: 700; letter-spacing: 0.1em;
-        text-transform: uppercase; color: var(--sky-soft); margin-top: 1cqmin;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-size: calc(var(--u) * 2.6); font-weight: 700; letter-spacing: 0.1em; line-height: 1.3;
+        text-transform: uppercase; color: var(--sky-soft); margin-top: calc(var(--u) * 1);
       }
       /* a painted hairline rather than a border, so the rule is a deliberate
          element of the instrument face and not incidental chrome */
-      .rule { height: 3px; background: var(--sky-faint); margin: 3cqmin 0; }
+      .rule { flex: 0 0 auto; height: 3px; background: var(--sky-faint); margin: calc(var(--u) * 2.8) 0; }
 
-      .mblock { display: flex; align-items: center; gap: 3cqmin; }
-      .mglyph { width: 12cqmin; height: 12cqmin; flex: 0 0 auto; }
+      .mblock { display: flex; align-items: center; gap: calc(var(--u) * 3); }
+      .mglyph { width: calc(var(--u) * 12); height: calc(var(--u) * 12); flex: 0 0 auto; }
       .mglyph.down { opacity: 0.42; }
       .mg-disc { fill: var(--sky-faint); stroke: var(--sky-soft); stroke-width: 4; }
       .mg-lit { fill: var(--sky-ink); }
       .mtext { min-width: 0; }
-      .mphase { font-size: 4.4cqmin; font-weight: 800; line-height: 1.1; }
+      .mphase { font-size: calc(var(--u) * 4.4); font-weight: 800; line-height: 1.1; }
       .mnote {
-        font-size: 2.7cqmin; font-weight: 700; color: var(--sky-soft);
-        margin-top: 0.5cqmin; letter-spacing: 0.04em;
+        font-size: calc(var(--u) * 2.7); font-weight: 700; color: var(--sky-soft);
+        margin-top: calc(var(--u) * 0.5); letter-spacing: 0.04em;
       }
 
-      .plist { display: flex; flex-direction: column; gap: 1.4cqmin; }
-      .prow { display: flex; align-items: baseline; gap: 2cqmin; }
-      .psym { font-size: 4.4cqmin; line-height: 1; width: 1.3em; flex: 0 0 auto; }
-      .pnm { font-size: 3.6cqmin; font-weight: 800; flex: 1 1 auto; min-width: 0;
+      .plist { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); }
+      .prow { display: flex; align-items: baseline; gap: calc(var(--u) * 2); }
+      .psym { font-size: calc(var(--u) * 4.4); line-height: 1; width: 1.3em; flex: 0 0 auto; }
+      .pnm { font-size: calc(var(--u) * 3.6); font-weight: 800; flex: 1 1 auto; min-width: 0;
              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .palt { font-size: 2.8cqmin; font-weight: 700; color: var(--sky-soft); }
-      .pnone { font-size: 3.2cqmin; font-weight: 700; color: var(--sky-soft); }
+      .palt { font-size: calc(var(--u) * 2.8); font-weight: 700; color: var(--sky-soft); }
+      .pnone { font-size: calc(var(--u) * 3.2); font-weight: 700; color: var(--sky-soft); }
 
       .rule-b { margin-top: auto; }
-      .stats { display: flex; gap: 5cqmin; align-items: flex-end; }
-      .sv { font-size: 4.6cqmin; font-weight: 800; line-height: 1.05; }
+      /* Side by side while both fit; the second drops under the first when
+         they do not, as with "Astronomical twilight" in a narrow column. */
+      .stats { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.6) calc(var(--u) * 5); align-items: flex-end; }
+      .stat { min-width: 0; }
+      .sv { font-size: calc(var(--u) * 4.6); font-weight: 800; line-height: 1.05; }
       .sk {
-        font-size: 2.3cqmin; font-weight: 700; letter-spacing: 0.16em;
-        text-transform: uppercase; color: var(--sky-soft); margin-top: 0.4cqmin;
+        font-size: calc(var(--u) * 2.3); font-weight: 700; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--sky-soft); margin-top: calc(var(--u) * 0.4);
       }
 
       .msg {
@@ -284,25 +306,45 @@ export default function render(shadow, ctx) {
       }
       .msg-b { font-size: 6cqmin; font-weight: 800; line-height: 1.18; }
 
-      /* Portrait or square: the chart takes the width and the readout sits under
-         it, rather than squeezing a square chart into a narrow column. */
+      /* Near square (from 4:5 up to 5:4) there is no room for a readout
+         beside or under a chart that keeps its size, so the chart stands on
+         its own and fills the cell. */
       @container (max-aspect-ratio: 5 / 4) {
         .wrap { flex-direction: column; }
-        .chartbox { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 1 / 1; }
-        .side { padding: 0 4cqmin 3cqmin; gap: 1.5cqmin; }
-        .loc { font-size: 6cqmin; }
-        .sub { font-size: 2.6cqmin; }
-        .rule { margin: 2cqmin 0; }
-        .mblock { gap: 2cqmin; }
-        .mglyph { width: 9cqmin; height: 9cqmin; }
-        .mphase { font-size: 3.4cqmin; }
-        .mnote { font-size: 2.1cqmin; }
-        .plist { flex-direction: row; flex-wrap: wrap; gap: 1cqmin 4cqmin; }
+        .side { display: none; }
+      }
+      /* Portrait, 4:5 and taller: the chart takes the full width and the
+         readout sits in the strip under it, name and Moon side by side. Its
+         unit comes from the strip's height (the cell's height less the square
+         chart, over the 46 units the fullest readout needs), so it always
+         fits what the chart leaves, and never exceeds a hundredth of the
+         width. */
+      @container (max-aspect-ratio: 4 / 5) {
+        .chartbox { flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; }
+        .side { display: block; flex: 1 1 0; min-height: 0; width: 100%; }
+        .pane {
+          --u: min(1cqw, calc((100cqh - 100cqw) / 46));
+          height: auto; padding: 0 calc(var(--u) * 4) calc(var(--u) * 3);
+          display: grid; grid-template-columns: minmax(0, 1fr) auto;
+          column-gap: calc(var(--u) * 4); align-items: start;
+        }
+        .loc { grid-column: 1; grid-row: 1; font-size: calc(var(--u) * 6); }
+        .sub { grid-column: 1; grid-row: 2; }
+        .rule-a { display: none; }
+        .mblock {
+          grid-column: 2; grid-row: 1 / span 2; align-self: center;
+          gap: calc(var(--u) * 2); max-width: 44cqw;
+        }
+        .rule, .plist, .stats { grid-column: 1 / -1; }
+        .rule { margin: calc(var(--u) * 2) 0; }
+        .mglyph { width: calc(var(--u) * 9); height: calc(var(--u) * 9); }
+        .mphase { font-size: calc(var(--u) * 3.4); }
+        .mnote { font-size: calc(var(--u) * 2.1); }
+        .plist { flex-direction: row; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 4); }
         .prow { flex: 0 0 auto; }
-        .pnm { font-size: 2.8cqmin; }
-        .psym { font-size: 3.4cqmin; }
-        .sv { font-size: 3.4cqmin; }
-        .foot { display: none; }
+        .pnm { font-size: calc(var(--u) * 2.8); }
+        .psym { font-size: calc(var(--u) * 3.4); }
+        .sv { font-size: calc(var(--u) * 3.4); }
       }
     </style>`;
 
