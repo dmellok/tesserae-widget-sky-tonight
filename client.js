@@ -306,16 +306,24 @@ export default function render(shadow, ctx) {
       }
       .msg-b { font-size: 6cqmin; font-weight: 800; line-height: 1.18; }
 
-      /* Portrait or square: the readout sits under the chart at the height
-         its words need and the chart takes the rest, rather than squeezing a
-         square chart into a narrow column. The readout is set wide and
-         shallow here, name and Moon side by side, so that a square cell
-         still leaves most of its height to the chart. */
+      /* Near square (from 4:5 up to 5:4) there is no room for a readout
+         beside or under a chart that keeps its size, so the chart stands on
+         its own and fills the cell. */
       @container (max-aspect-ratio: 5 / 4) {
         .wrap { flex-direction: column; }
-        .side { width: 100%; }
+        .side { display: none; }
+      }
+      /* Portrait, 4:5 and taller: the chart takes the full width and the
+         readout sits in the strip under it, name and Moon side by side. Its
+         unit comes from the strip's height (the cell's height less the square
+         chart, over the 46 units the fullest readout needs), so it always
+         fits what the chart leaves, and never exceeds a hundredth of the
+         width. */
+      @container (max-aspect-ratio: 4 / 5) {
+        .chartbox { flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; }
+        .side { display: block; flex: 1 1 0; min-height: 0; width: 100%; }
         .pane {
-          --u: min(1cqw, 1cqh);
+          --u: min(1cqw, calc((100cqh - 100cqw) / 46));
           height: auto; padding: 0 calc(var(--u) * 4) calc(var(--u) * 3);
           display: grid; grid-template-columns: minmax(0, 1fr) auto;
           column-gap: calc(var(--u) * 4); align-items: start;

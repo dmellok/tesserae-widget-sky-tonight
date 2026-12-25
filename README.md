@@ -43,12 +43,16 @@ circumscribe the cell and the visible sky is the middle of the dome.
 
 ## Fitting the cell
 
-Beside the chart, the readout gets the width a square chart leaves and never
-less than three tenths of the cell, and its text is sized from that column, so
-it also fits a 4:3 screen. A long place name runs to two lines, and the sky
-state and star count sit one above the other when they do not fit side by side.
-In a square or portrait cell the readout goes under the chart. The smallest
-cells (200 px and under) show the chart on its own.
+In a cell wider than 5:4 the readout sits beside the chart. It gets the width a
+square chart leaves and never less than three tenths of the cell, and its text
+is sized from that column, so it also fits a 4:3 screen. A long place name runs
+to two lines, and the sky state and star count sit one above the other when
+they do not fit side by side.
+
+A cell near square, from 4:5 up to 5:4, shows the chart on its own at full
+size. In a portrait cell of 4:5 or taller the chart takes the full width and
+the readout fits the strip under it. The smallest cells (200 px and under) show
+the chart on its own.
 
 ## Built for e-ink
 

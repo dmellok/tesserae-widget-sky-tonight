@@ -278,3 +278,20 @@ def test_the_client_escapes_the_place_name_and_sizes_the_readout_from_its_column
     assert "-webkit-line-clamp: 2" in side
     assert "flex-wrap: wrap" in side[side.index(".stats {"):]
     assert "cqmin" not in side
+
+
+def test_a_cell_near_square_keeps_the_chart_alone():
+    """Wider than 5:4 the readout is beside the chart; from there down to 4:5
+    it is not drawn, so the chart keeps the whole cell; at 4:5 and taller it
+    sits under a full-width chart and is sized to the strip that is left."""
+    from pathlib import Path
+
+    js = (Path(server.__file__).resolve().parent / "client.js").read_text(encoding="utf-8")
+    near = js.index("@container (max-aspect-ratio: 5 / 4) {")
+    tall = js.index("@container (max-aspect-ratio: 4 / 5) {")
+    assert near < tall, "the portrait rules must come after, to bring the readout back"
+    assert ".side { display: none; }" in js[near:tall]
+    portrait = js[tall:js.index("</style>")]
+    assert ".side { display: block;" in portrait
+    assert "aspect-ratio: 1 / 1" in portrait
+    assert "(100cqh - 100cqw) / 46" in portrait
